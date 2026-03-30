@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Laporan – TopanBos88</title>
+  <link rel="shortcut icon" type="image/x-icon" href="favicon.ico"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png"/>
+  <link rel="apple-touch-icon" href="favicon.png"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loadingScreen" class="loading-screen">
+  <div class="loading-inner">
+    <img src="logo.png" alt="TopanBos88" class="loading-logo"/>
+    <div class="loading-spinner">
+      <div class="spinner-ring"></div>
+      <div class="spinner-ring r2"></div>
+      <div class="spinner-ring r3"></div>
+    </div>
+    <p class="loading-text">Memuat Dashboard…</p>
+    <div class="loading-bar-wrap"><div class="loading-bar" id="loadingBar"></div></div>
+  </div>
+</div>
+
+<div class="wrapper">
+
+  <header class="app-header">
+    <div class="logo-wrap">
+      <img src="logo.png" alt="TopanBos88" class="logo-img"/>
+      <span class="logo-sub">Dashboard Laporan</span>
+    </div>
+    <div class="live-clock" id="liveClock">--:--:-- WIB</div>
+    <button class="theme-toggle" id="themeToggle" title="Ganti Tema">🌙</button>
+  </header>
+
+  <div class="toast hidden" id="toast">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Berhasil</span>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="deposit">📁 Laporan Deposit</button>
+    <button class="tab-btn" data-tab="validasi">📊 Validasi Manual</button>
+    <button class="tab-btn" data-tab="lotto">🎰 Laporan Lotto</button>
+  </nav>
+
+  <!-- TAB 1: LAPORAN DEPOSIT -->
+  <div class="tab-content active" id="tab-deposit">
+    <section class="card">
+      <h2 class="card-title">📋 Step 1 – Paste Data Validasi (W/L)</h2>
+      <p class="hint">Copy semua baris data W/L dari sistem, lalu paste di sini.</p>
+      <textarea id="wlInput" placeholder="Paste data W/L di sini..."></textarea>
+      <div class="step-footer">
+        <button class="btn btn-primary" id="parseWLBtn">🔍 Proses Data W/L</button>
+        <button class="btn btn-ghost" id="clearWLBtn">🗑 Hapus</button>
+        <span class="status-badge hidden" id="wlStatus"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">📁 Step 2 – Upload File Excel (Deposit &amp; WD)</h2>
+      <p class="hint">Upload file Excel (.xls/.xlsx) untuk data Member Aktif, Total Deposit, dan Total WD per upline.</p>
+      <label class="drop-zone" id="dropZone" for="fileInput">
+        <span class="drop-icon">⬆️</span>
+        <span class="drop-text">Klik atau drag &amp; drop file Excel</span>
+        <span class="drop-sub">.xls / .xlsx</span>
+        <input type="file" id="fileInput" accept=".xls,.xlsx" hidden/>
+      </label>
+      <div class="excel-info-row">
+        <p class="file-name" id="fileName">Belum ada file dipilih</p>
+        <button class="btn btn-ghost btn-sm hidden" id="clearExcelBtn">🗑 Hapus File</button>
+      </div>
+      <span class="status-badge hidden" id="xlsStatus"></span>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">⚙️ Step 3 – Pengaturan Laporan</h2>
+      <div class="settings-grid">
+        <div class="field">
+          <label>Nama Platform</label>
+          <input type="text" id="platformName" value="TopanBos88"/>
+        </div>
+        <div class="field">
+          <label>Tanggal Laporan</label>
+          <input type="date" id="reportDate"/>
+        </div>
+        <div class="field">
+          <label>Jam Laporan (WIB)</label>
+          <select id="hourFilter">
+            <option value="realtime">⏱ Real-time (otomatis)</option>
+            <option value="00">00:00</option><option value="01">01:00</option>
+            <option value="02">02:00</option><option value="03">03:00</option>
+            <option value="04">04:00</option><option value="05">05:00</option>
+            <option value="06">06:00</option><option value="07">07:00</option>
+            <option value="08">08:00</option><option value="09">09:00</option>
+            <option value="10">10:00</option><option value="11">11:00</option>
+            <option value="12">12:00</option><option value="13">13:00</option>
+            <option value="14">14:00</option><option value="15">15:00</option>
+            <option value="16">16:00</option><option value="17">17:00</option>
+            <option value="18">18:00</option><option value="19">19:00</option>
+            <option value="20">20:00</option><option value="21">21:00</option>
+            <option value="22">22:00</option><option value="23">23:00</option>
+            <option value="24">24:00</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Filter Upline (opsional)</label>
+          <select id="uplineFilter">
+            <option value="all">Semua Upline</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-success" id="generateBtn">🔄 Generate Laporan</button>
+        <button class="btn btn-secondary" id="autoRefreshBtn">⏱ Auto Refresh: OFF</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="summaryCard">
+      <h2 class="card-title">📋 Ringkasan Per Upline</h2>
+      <div class="table-wrap" id="summaryTable"></div>
+    </section>
+
+    <section class="card hidden" id="reportCard">
+      <div class="report-head">
+        <h2 class="card-title">📄 Teks Laporan</h2>
+        <button class="btn btn-copy" id="copyBtn">📋 Salin Laporan</button>
+      </div>
+      <pre class="report-pre" id="reportOutput"></pre>
+    </section>
+  </div>
+
+  <!-- TAB 2: VALIDASI MANUAL -->
+  <div class="tab-content" id="tab-validasi">
+    <section class="card">
+      <h2 class="card-title">📊 Laporan Validasi Manual</h2>
+      <p class="hint">Isi semua data di bawah ini secara manual, lalu klik Generate untuk membuat teks laporan siap kirim.</p>
+
+      <div class="settings-grid grid-3">
+        <div class="field">
+          <label>Nama Platform</label>
+          <input type="text" id="v_platform" value="TopanBos88"/>
+        </div>
+        <div class="field">
+          <label>Tanggal</label>
+          <input type="date" id="v_date"/>
+        </div>
+        <div class="field">
+          <label>Pukul (WIB)</label>
+          <select id="v_hour">
+            <option value="realtime">⏱ Real-time</option>
+            <option value="00">00:00</option><option value="01">01:00</option>
+            <option value="02">02:00</option><option value="03">03:00</option>
+            <option value="04">04:00</option><option value="05">05:00</option>
+            <option value="06">06:00</option><option value="07">07:00</option>
+            <option value="08">08:00</option><option value="09">09:00</option>
+            <option value="10">10:00</option><option value="11">11:00</option>
+            <option value="12">12:00</option><option value="13">13:00</option>
+            <option value="14">14:00</option><option value="15">15:00</option>
+            <option value="16">16:00</option><option value="17">17:00</option>
+            <option value="18">18:00</option><option value="19">19:00</option>
+            <option value="20">20:00</option><option value="21">21:00</option>
+            <option value="22">22:00</option><option value="23">23:00</option>
+            <option value="24">24:00</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="separator">📈 Data Angka</div>
+
+      <div class="settings-grid grid-3">
+        <div class="field">
+          <label>Total Validasi</label>
+          <input type="number" id="v_validasi" placeholder="29" min="0"/>
+        </div>
+        <div class="field">
+          <label>Total Member Aktif / Deposit</label>
+          <input type="number" id="v_aktif" placeholder="19" min="0"/>
+        </div>
+        <div class="field">
+          <label>Total Member Yang Deposit</label>
+          <input type="number" id="v_member_depo" placeholder="116" min="0"/>
+        </div>
+        <div class="field">
+          <label>Total Nominal Deposit (Rp)</label>
+          <input type="text" id="v_nominal_depo" placeholder="10194108"/>
+        </div>
+        <div class="field">
+          <label>Total Member Yang Withdraw</label>
+          <input type="number" id="v_member_wd" placeholder="28" min="0"/>
+        </div>
+        <div class="field">
+          <label>Total Nominal Withdraw (Rp)</label>
+          <input type="text" id="v_nominal_wd" placeholder="6001000"/>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:18px">
+        <button class="btn btn-success" id="v_generateBtn">✨ Generate Laporan</button>
+        <button class="btn btn-ghost" id="v_resetBtn">🗑 Reset</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="v_resultCard">
+      <div class="report-head">
+        <h2 class="card-title">📄 Hasil Laporan Validasi</h2>
+        <button class="btn btn-copy" id="v_copyBtn">📋 Salin</button>
+      </div>
+      <pre class="report-pre" id="v_reportOutput"></pre>
+    </section>
+  </div>
+
+  <!-- TAB 3: LAPORAN LOTTO -->
+  <div class="tab-content" id="tab-lotto">
+    <div class="lotto-tabs">
+      <button class="lotto-tab-btn active" data-lotto="sydney">🔵 Sydney Lotto</button>
+      <button class="lotto-tab-btn" data-lotto="hongkong">🔴 Hongkong Lotto</button>
+    </div>
+
+    <!-- SYDNEY -->
+    <div class="lotto-content active" id="lotto-sydney">
+      <section class="card">
+        <div class="lotto-badge sydney">🔵 Pendapatan Sydney Lotto</div>
+        <div class="settings-grid grid-3">
+          <div class="field">
+            <label>Platform</label>
+            <input type="text" id="syd_platform" value="TopanBos88"/>
+          </div>
+          <div class="field">
+            <label>Tanggal</label>
+            <div class="date-row">
+              <input type="date" id="syd_date"/>
+              <button class="btn btn-sm btn-secondary" id="syd_randomDate" title="Tanggal Random">🎲 Random</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="syd_status">
+              <option value="WIN">WIN ✅</option>
+              <option value="LOSE">LOSE ❌</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Total TO</label>
+            <input type="text" id="syd_to" placeholder="456500"/>
+          </div>
+          <div class="field">
+            <label>Total Win/Lose</label>
+            <input type="text" id="syd_winlose" placeholder="323252"/>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:18px">
+          <button class="btn btn-success" id="syd_generateBtn">✨ Generate Laporan Sydney</button>
+          <button class="btn btn-ghost" id="syd_resetBtn">🗑 Reset</button>
+        </div>
+      </section>
+      <section class="card hidden" id="syd_resultCard">
+        <div class="report-head">
+          <h2 class="card-title">📄 Hasil Laporan Sydney</h2>
+          <button class="btn btn-copy" id="syd_copyBtn">📋 Salin</button>
+        </div>
+        <pre class="report-pre" id="syd_reportOutput"></pre>
+      </section>
+    </div>
+
+    <!-- HONGKONG -->
+    <div class="lotto-content" id="lotto-hongkong">
+      <section class="card">
+        <div class="lotto-badge hongkong">🔴 Pendapatan Hongkong Lotto</div>
+        <div class="settings-grid grid-3">
+          <div class="field">
+            <label>Platform</label>
+            <input type="text" id="hk_platform" value="TopanBos88"/>
+          </div>
+          <div class="field">
+            <label>Tanggal</label>
+            <div class="date-row">
+              <input type="date" id="hk_date"/>
+              <button class="btn btn-sm btn-secondary" id="hk_randomDate" title="Tanggal Random">🎲 Random</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="hk_status">
+              <option value="WIN">WIN ✅</option>
+              <option value="LOSE">LOSE ❌</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Total TO</label>
+            <input type="text" id="hk_to" placeholder="644700"/>
+          </div>
+          <div class="field">
+            <label>Total Win/Lose</label>
+            <input type="text" id="hk_winlose" placeholder="372911"/>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:18px">
+          <button class="btn btn-success" id="hk_generateBtn">✨ Generate Laporan Hongkong</button>
+          <button class="btn btn-ghost" id="hk_resetBtn">🗑 Reset</button>
+        </div>
+      </section>
+      <section class="card hidden" id="hk_resultCard">
+        <div class="report-head">
+          <h2 class="card-title">📄 Hasil Laporan Hongkong</h2>
+          <button class="btn btn-copy" id="hk_copyBtn">📋 Salin</button>
+        </div>
+        <pre class="report-pre" id="hk_reportOutput"></pre>
+      </section>
+    </div>
+  </div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
