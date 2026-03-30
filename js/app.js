@@ -462,11 +462,11 @@ document.getElementById('v_generateBtn').addEventListener('click', () => {
     `Pukul : ${jamLabel}`,
     ``,
     `Total Validasi : ${validasi || 0}`,
-    ``,
     `Total Member Aktif / Deposit : ${aktif || 0}`,
-    `Total Member Yang Deposit : ${memberDepo || 0}`,
     ``,
+    `Total Member Yang Deposit : ${memberDepo || 0}`,
     `Total Nominal Deposit : Rp. ${fmtRp(nominalDepo)},-`,
+    ``,
     `Total Member Yang Withdraw : ${memberWd || 0}`,
     `Total Nominal Withdraw : Rp. ${fmtRp(nominalWd)},-`
   ];
